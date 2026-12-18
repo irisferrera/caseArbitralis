@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protótipo | Jornada do Inquilino — Arbitralis × Casa Nova</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+    }
+    /* Custom scrollbar inside phone screen */
+    .phone-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    /* WhatsApp background pattern */
+    .wa-bg {
+      background-color: #efeae2;
+      background-image: radial-gradient(#d1c9be 0.7px, transparent 0.7px);
+      background-size: 14px 14px;
+    }
+    /* Subtle screen transition */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased">
+
+  <!-- Header Global -->
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 font-bold text-sm">
+          A
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-semibold leading-tight">Arbitralis × Casa Nova Imóveis</h1>
+          <p class="text-[11px] text-slate-400">Protótipo navegável — Jornada de acordo online (Case PM Sênior)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="goToStep('whatsapp')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+          Reiniciar fluxo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl mx-auto px-4 py-6 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Phone Container (Center on mobile, Left/Center on desktop) -->
+    <div class="lg:col-span-6 flex flex-col items-center">
+      <!-- Top quick step indicator -->
+      <div class="w-full max-w-[390px] mb-3 flex items-center justify-between text-xs text-slate-500 px-1">
+        <span id="step-indicator-label" class="font-semibold text-slate-700">Etapa 1 de 5 · Convite</span>
+        <span id="branch-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"></span>
+      </div>
+
+      <!-- Smartphone Frame -->
+      <div class="w-full max-w-[390px] h-[740px] bg-slate-900 rounded-[44px] p-3 shadow-2xl shadow-slate-900/25 border border-slate-800 relative flex flex-col">
+        <!-- Notch -->
+        <div class="w-28 h-5 bg-slate-900 rounded-b-2xl mx-auto absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center">
+          <div class="w-10 h-1 bg-slate-700 rounded-full"></div>
+        </div>
+
+        <!-- Screen Area -->
+        <div class="flex-1 bg-white rounded-[34px] overflow-hidden flex flex-col relative">
+          <!-- Fake Mobile Status Bar -->
+          <div id="status-bar" class="h-8 px-6 pt-1.5 flex items-center justify-between text-[11px] font-semibold z-10 bg-[#075E54] text-white transition-colors">
+            <span>09:41</span>
+            <div class="flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3a10 10 0 0 0-7.07 2.93l1.41 1.41A8 8 0 0 1 12 5a8 8 0 0 1 5.66 2.34l1.41-1.41A10 10 0 0 0 12 3zm0 4a6 6 0 0 0-4.24 1.76l1.41 1.41A4 4 0 0 1 12 9a4 4 0 0 1 2.83 1.17l1.41-1.41A6 6 0 0 0 12 7zm0 4a2 2 0 0 0-1.41.59L12 13l1.41-1.41A2 2 0 0 0 12 11z"/></svg>
+              <div class="w-5 h-2.5 border border-current rounded-sm p-[1px] flex items-center">
+                <div class="w-full h-full bg-current rounded-[1px]"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Screen Content -->
+          <div id="screen-content" class="flex-1 overflow-y-auto phone-scroll flex flex-col">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PM Senior Strategy Sidebar -->
+    <aside class="lg:col-span-6 space-y-4">
+      <!-- Dynamic Context Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Visão de Produto · PM Sênior
+          </span>
+          <span id="pm-step-tag" class="text-xs font-medium text-slate-400">Tela 1</span>
+        </div>
+
+        <h2 id="pm-title" class="text-lg font-bold text-slate-900 mb-2"></h2>
+        <p id="pm-description" class="text-sm text-slate-600 leading-relaxed mb-4"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-slate-100">
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Premissa de Negócio</p>
+            <p id="pm-premise" class="text-xs text-slate-700 leading-relaxed"></p>
+          </div>
+          <div class="bg-emerald-50/70 rounded-xl p-3.5 border border-emerald-100">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mb-1">Métrica-chave</p>
+            <p id="pm-metric" class="text-xs text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Free Navigation Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Navegar livremente pelas etapas</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="nav-buttons">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Business Context Summary -->
+      <div class="bg-slate-900 text-slate-300 rounded-2xl p-5 text-xs leading-relaxed">
+        <p class="text-white font-semibold mb-2">Resumo da oportunidade (Casa Nova Imóveis)</p>
+        <ul class="space-y-1.5 list-disc list-inside text-slate-300">
+          <li><strong class="text-white">4.000</strong> contratos ativos · <strong class="text-white">320/mês</strong> (8%) passam de 30 dias de atraso.</li>
+          <li>Time de <strong class="text-white">2 pessoas</strong> no financeiro sobrecarregado com cobrança manual.</li>
+          <li>Judicialização leva em média <strong class="text-white">18 meses</strong>.</li>
+          <li>Objetivo do protótipo: maximizar <strong class="text-emerald-400">acordos em autoatendimento</strong> para manter o custo de servir baixo na Arbitralis.</li>
+        </ul>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    Código Pix copiado para a área de transferência!
+  </div>
+
+  <script>
+    // State management
+    const state = {
+      currentStep: 'whatsapp',
+      selectedOption: {
+        id: 'avista',
+        title: 'À vista com desconto',
+        subtitle: 'Desconto de 100% na multa e juros',
+        total: 'R$ 1.800,00',
+        entry: 'R$ 1.800,00',
+        installments: 'Pagamento único via Pix'
+      },
+      otpSent: false,
+      otpCode: '',
+      termsAccepted: false,
+      counterProposal: {
+        entryValue: 'R$ 300,00',
+        reason: 'Aperto temporário neste mês',
+        slot: 'Amanhã, 14h00 – 14h15'
+      },
+      reasonFromTriage: false
+    };
+
+    const agreementOptions = [
+      {
+        id: 'avista',
+        badge: 'Melhor desconto',
+        title: 'À vista via Pix',
+        subtitle: 'Isenção de multa (R$ 36,00) e juros (R$ 18,60)',
+        total: 'R$ 1.800,00',
+        entry: 'R$ 1.800,00',
+        installments: 'Pagamento único hoje'
+      },
+      {
+        id: '3x',
+        badge: 'Mais escolhido',
+        title: 'Entrada + 3 parcelas',
+        subtitle: 'Entrada de R$ 600,00 + 3x de R$ 418,20',
+        total: 'R$ 1.854,60',
+        entry: 'R$ 600,00',
+        installments: '3x de R$ 418,20 (mensais)'
+      },
+      {
+        id: '6x',
+        badge: 'Parcela menor',
+        title: 'Entrada + 6 parcelas',
+        subtitle: 'Entrada de R$ 400,00 + 6x de R$ 242,43',
+        total: 'R$ 1.854,58',
+        entry: 'R$ 400,00',
+        installments: '6x de R$ 242,43 (mensais)'
+      }
+    ];
+
+    const timeSlots = [
+      'Amanhã, 10h00 – 10h15',
+      'Amanhã, 14h00 – 14h15',
+      'Sexta-feira, 16h30 – 16h45'
+    ];
+
+    // PM Senior notes per screen
+    const pmNotes = {
+      whatsapp: {
+        tag: 'Tela 1 · Canal',
+        stepLabel: 'Etapa 1 de 5 · Convite (Dia 31)',
+        title: 'Convite via WhatsApp sem ameaça jurídica',
+        description: 'No dia 31 de atraso, o inquilino recebe uma mensagem oficial identificando a imobiliária e a Arbitralis. O tom é colaborativo para reduzir defensividade e aumentar a taxa de abertura.',
+        premise: 'Inquilinos inadimplentes desconfiam de links de cobrança (risco de golpe). Usar selo verificado + canal já conhecido elimina fricção de baixar app.',
+        metric: 'Taxa de engajamento no convite (acessos ao portal / convites entregues).',
+        statusBarClass: 'bg-[#075E54] text-white'
+      },
+      auth: {
+        tag: 'Tela 2 · LGPD',
+        stepLabel: 'Etapa 2 de 5 · Autenticação leve',
+        title: 'Segurança proporcional (sem exigir senha)',
+        description: 'Exigir cadastro completo ou senha afastaria o usuário logo no início. Os 3 primeiros dígitos do CPF validam a identidade com rapidez e protegem dados sensíveis da dívida.',
+        premise: 'A experiência deve equilibrar conformidade com LGPD e máxima conversão de acesso no mobile.',
+        metric: 'Taxa de conclusão da autenticação (quem validou CPF / quem abriu o link).',
+        statusBarClass: 'bg-slate-900 text-white'
+      },
+      debt: {
+        tag: 'Tela 3 · Transparência',
+        stepLabel: 'Etapa 3 de 5 · Resumo e Triagem',
+        title: 'Clareza no valor e saída para contestação',
+        description: 'Mostramos aluguel, multa e juros discriminados. A maioria segue para o acordo; quem não reconhece o valor tem uma rota clara sem abandonar a jornada.',
+        premise: 'Separar "não concordo com o valor" de "não consigo pagar agora" evita enviar dúvidas simples para a Justiça.',
+        metric: '% de usuários que avançam para as opções de acordo vs. contestação.',
+        statusBarClass: 'bg-slate-900 text-white'
+      },
+      options: {
+        tag: 'Tela 4 · Escala',
+        stepLabel: 'Etapa 4 de 5 · Autonegociação',
+        title: 'Motor de regras como filtro operacional',
+        description: 'As 3 opções são pré-aprovadas pela Casa Nova. Isso resolve a maior parte dos 320 casos/mês sem acionar nenhum mediador humano da Arbitralis nem o financeiro da imobiliária.',
+        premise: 'Custo de servir: se todos os casos fossem para mediação ao vivo, a operação não escalaria com margem saudável.',
+        metric: '% de acordos fechados no autoatendimento (sem intervenção humana).',
+        statusBarClass: 'bg-slate-900 text-white',
+        branch: { text: 'Motor de Regras', cls: 'bg-slate-200 text-slate-700' }
+      },
+      direct_sign: {
+        tag: 'Ramo A · Assinatura',
+        stepLabel: 'Etapa 5A · Acordo Direto',
+        title: 'Formalização com OTP no WhatsApp',
+        description: 'O termo simplificado em linguagem clara e a confirmação via código OTP no WhatsApp garantem evidência de aceite com baixíssima fricção.',
+        premise: 'Substitui contratos extensos e PDFs pesados que travam o fechamento no celular.',
+        metric: 'Taxa de abandono entre a escolha da opção e a assinatura final.',
+        statusBarClass: 'bg-slate-900 text-white',
+        branch: { text: 'Ramo A · Autoatendimento', cls: 'bg-emerald-100 text-emerald-800' }
+      },
+      direct_done: {
+        tag: 'Ramo A · Concluído',
+        stepLabel: 'Desfecho A · Acordo Formalizado',
+        title: 'Pagamento imediato via Pix reduz quebra',
+        description: 'Ao fechar o acordo, o inquilino já recebe o QR Code Pix e o termo no WhatsApp. Facilitar o pagamento da entrada no ato evita o "acordo falso".',
+        premise: 'Um acordo só resolve o caixa da imobiliária quando a primeira parcela/entrada é efetivamente paga.',
+        metric: 'Taxa de cumprimento da entrada / 1ª parcela no vencimento.',
+        statusBarClass: 'bg-emerald-700 text-white',
+        branch: { text: 'Ramo A · Sem mediador', cls: 'bg-emerald-100 text-emerald-800' }
+      },
+      mediation: {
+        tag: 'Ramo B · Mediação',
+        stepLabel: 'Etapa 5B · Contraproposta / Mediação',
+        title: 'Escalonamento seletivo para a Arbitralis',
+        description: 'Apenas casos fora da alçada ou contestações chegam aqui. O inquilino já envia entrada possível e motivo antes da sessão de 15 min, preparando o mediador.',
+        premise: 'Sessões rápidas e pré-qualificadas aumentam a taxa de acordo e reduzem o tempo médio do mediador.',
+        metric: 'Taxa de acordo em mediação e tempo médio até o agendamento.',
+        statusBarClass: 'bg-slate-900 text-white',
+        branch: { text: 'Ramo B · Mediação', cls: 'bg-amber-100 text-amber-800' }
+      },
+      mediation_done: {
+        tag: 'Ramo B · Agendado',
+        stepLabel: 'Desfecho B · Mediação Confirmada',
+        title: 'Compromisso claro e opção de registro',
+        description: 'Inquilino e imobiliária recebem o convite da sala online. O botão inferior permite visualizar o que ocorre se não houver consenso na sessão.',
+        premise: 'Mesmo quando não há acordo, o processo organizado economiza semanas de retrabalho jurídico.',
+        metric: 'Taxa de comparecimento (no-show) na sessão de mediação.',
+        statusBarClass: 'bg-slate-900 text-white',
+        branch: { text: 'Ramo B · Mediação', cls: 'bg-amber-100 text-amber-800' }
+      },
+      impasse: {
+        tag: 'Desfecho · Impasse',
+        stepLabel: 'Visão de Impasse · Registro Formal',
+        title: 'Encaminhamento estruturado pós-impasse',
+        description: 'Se não houver acordo, a Arbitralis gera um Registro de Tentativa de Conciliação com histórico auditável, acelerando eventual arbitragem ou ação judicial.',
+        premise: 'Sem cláusula arbitral em contratos legados, não forçamos arbitragem na V1 — entregamos dossiê pronto.',
+        metric: 'Redução no tempo de instrução jurídica para casos que viram processo.',
+        statusBarClass: 'bg-slate-800 text-white',
+        branch: { text: 'Desfecho · Impasse', cls: 'bg-rose-100 text-rose-800' }
+      }
+    };
+
+    const navItems = [
+      { id: 'whatsapp', label: '1. Convite WhatsApp' },
+      { id: 'auth', label: '2. Auth leve (LGPD)' },
+      { id: 'debt', label: '3. Resumo da Dívida' },
+      { id: 'options', label: '4. Autonegociação' },
+      { id: 'direct_sign', label: '5A. Termo + OTP' },
+      { id: 'direct_done', label: '5A. Acordo + Pix' },
+      { id: 'mediation', label: '5B. Contraproposta' },
+      { id: 'mediation_done', label: '5B. Mediação Agendada' },
+      { id: 'impasse', label: '6. Visão de Impasse' }
+    ];
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2200);
+    }
+
+    function copyPix() {
+      const fakePix = '00020126580014BR.GOV.BCB.PIX0136arbitralis-casanova-out2026-1800005204000053039865802BR5925CASA NOVA IMOVEIS LTDA6009SAO PAULO62070503***6304A1B2';
+      const el = document.createElement('textarea');
+      el.value = fakePix;
+      document.body.appendChild(el);
+      el.select();
+      try {
+        document.execCommand('copy');
+        showToast('Código Pix copiado!');
+      } catch (e) {
+        showToast('Não foi possível copiar o código.');
+      }
+      document.body.removeChild(el);
+    }
+
+    function selectOption(id) {
+      const found = agreementOptions.find(o => o.id === id);
+      if (found) {
+        state.selectedOption = found;
+        state.otpSent = false;
+        state.otpCode = '';
+        state.termsAccepted = false;
+        goToStep('direct_sign');
+      }
+    }
+
+    function goToMediation(fromTriage = false) {
+      state.reasonFromTriage = fromTriage;
+      if (fromTriage) {
+        state.counterProposal.reason = 'Não reconheço parte do valor cobrado';
+      } else {
+        state.counterProposal.reason = 'Aperto temporário neste mês';
+      }
+      goToStep('mediation');
+    }
+
+    function selectSlot(slot) {
+      state.counterProposal.slot = slot;
+      renderScreen();
+    }
+
+    function sendOtp() {
+      state.otpSent = true;
+      state.otpCode = '482910';
+      renderScreen();
+      showToast('Código OTP enviado no WhatsApp: 482910');
+    }
+
+    function confirmAgreement() {
+      if (!state.termsAccepted) {
+        showToast('Aceite os termos do acordo para continuar.');
+        return;
+      }
+      if (!state.otpSent) {
+        sendOtp();
+        return;
+      }
+      goToStep('direct_done');
+    }
+
+    function goToStep(stepId) {
+      state.currentStep = stepId;
+      renderScreen();
+      renderSidebar();
+      renderNavButtons();
+    }
+
+    function renderNavButtons() {
+      const container = document.getElementById('nav-buttons');
+      container.innerHTML = navItems.map(item => {
+        const active = state.currentStep === item.id;
+        return `
+          <button onclick="goToStep('${item.id}')"
+            class="text-left text-xs font-medium px-3 py-2 rounded-xl border transition cursor-pointer ${
+              active
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }">
+            ${item.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSidebar() {
+      const note = pmNotes[state.currentStep];
+      document.getElementById('pm-step-tag').textContent = note.tag;
+      document.getElementById('pm-title').textContent = note.title;
+      document.getElementById('pm-description').textContent = note.description;
+      document.getElementById('pm-premise').textContent = note.premise;
+      document.getElementById('pm-metric').textContent = note.metric;
+      document.getElementById('step-indicator-label').textContent = note.stepLabel;
+
+      const statusBar = document.getElementById('status-bar');
+      statusBar.className = `h-8 px-6 pt-1.5 flex items-center justify-between text-[11px] font-semibold z-10 transition-colors ${note.statusBarClass}`;
+
+      const badge = document.getElementById('branch-badge');
+      if (note.branch) {
+        badge.textContent = note.branch.text;
+        badge.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide ${note.branch.cls}`;
+      } else {
+        badge.className = 'hidden';
+      }
+    }
+
+    function renderPortalHeader(showBackTo) {
+      return `
+        <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            ${showBackTo ? `
+              <button onclick="goToStep('${showBackTo}')" class="w-7 h-7 -ml-1 rounded-full hover:bg-white/10 flex items-center justify-center transition cursor-pointer" aria-label="Voltar">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+            ` : ''}
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold leading-none mb-0.5">Arbitralis</p>
+              <p class="text-xs font-semibold text-white leading-none">Casa Nova Imóveis</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1 text-[10px] bg-white/10 text-slate-200 px-2 py-1 rounded-full">
+            <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            Seguro
+          </span>
+        </div>
+      `;
+    }
+
+    function renderScreen() {
+      const container = document.getElementById('screen-content');
+      let html = '';
+
+      if (state.currentStep === 'whatsapp') {
+        html = `
+          <div class="flex-1 flex flex-col wa-bg fade-in">
+            <!-- WhatsApp Top Bar -->
+            <div class="bg-[#075E54] text-white px-4 py-2.5 flex items-center gap-3 shadow-sm">
+              <div class="w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs flex items-center justify-center shrink-0">
+                CN
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1">
+                  <span class="font-semibold text-sm truncate">Casa Nova Imóveis</span>
+                  <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <p class="text-[11px] text-emerald-100/90">Conta comercial oficial</p>
+              </div>
+            </div>
+
+            <!-- Messages -->
+            <div class="flex-1 p-4 space-y-3 overflow-y-auto">
+              <div class="text-center">
+                <span class="bg-white/80 text-slate-600 text-[10px] font-medium px-2.5 py-1 rounded-lg shadow-xs">HOJE · DIA 31 DE ATRASO</span>
+              </div>
+
+              <div class="bg-white rounded-2xl rounded-tl-sm p-3.5 shadow-sm max-w-[92%] text-[13px] text-slate-800 leading-relaxed space-y-2.5">
+                <p>Olá, <strong>Lucas</strong>! Tudo bem? Aqui é da <strong>Casa Nova Imóveis</strong>.</p>
+                <p>Identificamos que o aluguel de <strong>Outubro/2026</strong> do <strong>Apto 302 (Ed. Solaris)</strong> está em aberto há 31 dias.</p>
+                <p>Sabemos que imprevistos acontecem. Em parceria com a <strong>Arbitralis</strong>, preparamos um portal seguro para você ver opções de acordo online ou conversar com um mediador — sem precisar ir à Justiça nem falar com cobrança.</p>
+                <div class="pt-1 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+                  <span>Não leva nem 2 minutos.</span>
+                  <span>09:38 ✓✓</span>
+                </div>
+              </div>
+
+              <!-- CTA Button Bubble -->
+              <button onclick="goToStep('auth')" class="w-[92%] bg-white hover:bg-emerald-50 active:scale-[0.99] transition rounded-xl p-3 shadow-sm border border-emerald-200 flex items-center justify-center gap-2 text-[#008069] font-semibold text-sm cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                Acessar portal de acordo
+              </button>
+            </div>
+
+            <!-- Fake WhatsApp Input -->
+            <div class="bg-[#f0f2f5] px-3 py-2 flex items-center gap-2">
+              <div class="flex-1 bg-white rounded-full px-4 py-2 text-xs text-slate-400">Mensagem</div>
+              <div class="w-8 h-8 rounded-full bg-[#008069] text-white flex items-center justify-center">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a2 2 0 00-2 2v6a2 2 0 104 0V4a2 2 0 00-2-2z"/><path d="M4 10a6 6 0 1012 0h-1.5a4.5 4.5 0 11-9 0H4z"/></svg>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (state.currentStep === 'auth') {
+        html = `
+          ${renderPortalHeader('whatsapp')}
+          <div class="flex-1 p-5 flex flex-col justify-between bg-slate-50 fade-in">
+            <div class="space-y-5 pt-4">
+              <div class="w-12 h-12 rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center shadow-sm">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Confirme sua identidade</h2>
+                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  Para proteger seus dados (LGPD), digite os <strong>3 primeiros dígitos do seu CPF</strong>.
+                </p>
+              </div>
+
+              <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+                <label for="cpf-input" class="block text-xs font-semibold text-slate-500">3 primeiros dígitos do CPF</label>
+                <div class="flex items-center gap-2">
+                  <input id="cpf-input" type="text" maxlength="3" value="123"
+                    class="w-24 text-center text-2xl font-bold tracking-widest py-2 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900" />
+                  <span class="text-xl text-slate-300 font-semibold tracking-widest">. ••• . ••• - ••</span>
+                </div>
+                <p class="text-[11px] text-slate-400">No protótipo, qualquer 3 dígitos funcionam.</p>
+              </div>
+            </div>
+
+            <div class="space-y-3 pb-2">
+              <button onclick="goToStep('debt')" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+                Continuar
+              </button>
+              <p class="text-[11px] text-center text-slate-400">Ambiente seguro · Arbitralis Câmara de Mediação</p>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (state.currentStep === 'debt') {
+        html = `
+          ${renderPortalHeader('auth')}
+          <div class="flex-1 p-5 flex flex-col justify-between bg-slate-50 fade-in">
+            <div class="space-y-4">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold mb-2">31 dias em aberto</span>
+                <h2 class="text-lg font-bold text-slate-900">Resumo do seu contrato</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Apto 302 — Ed. Solaris · Outubro/2026</p>
+              </div>
+
+              <!-- Breakdown Card -->
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div class="p-4 space-y-2.5 text-sm">
+                  <div class="flex justify-between text-slate-600">
+                    <span>Aluguel (Out/2026)</span>
+                    <span class="font-medium text-slate-900">R$ 1.800,00</span>
+                  </div>
+                  <div class="flex justify-between text-slate-600">
+                    <span>Multa contratual (2%)</span>
+                    <span class="font-medium text-slate-900">R$ 36,00</span>
+                  </div>
+                  <div class="flex justify-between text-slate-600">
+                    <span>Juros de mora (31 dias)</span>
+                    <span class="font-medium text-slate-900">R$ 18,60</span>
+                  </div>
+                </div>
+                <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between">
+                  <span class="text-xs font-medium text-slate-300">Total atualizado</span>
+                  <span class="text-lg font-bold">R$ 1.854,60</span>
+                </div>
+              </div>
+
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex gap-2.5 text-xs text-emerald-900">
+                <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>A Casa Nova Imóveis liberou <strong>desconto de juros e multa</strong> para pagamento à vista hoje.</span>
+              </div>
+            </div>
+
+            <div class="space-y-3 pb-2">
+              <button onclick="goToStep('options')" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+                Ver opções de acordo
+              </button>
+              <button onclick="goToMediation(true)" class="w-full py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-900 underline underline-offset-4 transition cursor-pointer">
+                Não reconheço este valor / Preciso de ajuda
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (state.currentStep === 'options') {
+        html = `
+          ${renderPortalHeader('debt')}
+          <div class="flex-1 p-5 flex flex-col justify-between bg-slate-50 fade-in">
+            <div class="space-y-3.5">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Escolha como resolver</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Propostas pré-aprovadas com formalização na hora.</p>
+              </div>
+
+              <div class="space-y-3">
+                ${agreementOptions.map(opt => `
+                  <button onclick="selectOption('${opt.id}')"
+                    class="w-full text-left bg-white hover:border-emerald-500 hover:shadow-md border border-slate-200 rounded-2xl p-4 transition cursor-pointer group">
+                    <div class="flex items-start justify-between gap-2 mb-1.5">
+                      <span class="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition">${opt.title}</span>
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                        opt.id === 'avista' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                      }">${opt.badge}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-2">${opt.subtitle}</p>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                      <span class="text-[11px] text-slate-400">Total do acordo</span>
+                      <span class="text-sm font-bold text-slate-900">${opt.total}</span>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="pt-4 pb-2">
+              <button onclick="goToMediation(false)" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-xs transition cursor-pointer">
+                Essas opções não cabem no meu bolso
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (state.currentStep === 'direct_sign') {
+        const opt = state.selectedOption;
+        html = `
+          ${renderPortalHeader('options')}
+          <div class="flex-1 p-5 flex flex-col justify-between bg-slate-50 fade-in">
+            <div class="space-y-4">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold uppercase mb-1.5">Acordo direto</span>
+                <h2 class="text-lg font-bold text-slate-900">Revise e assine</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Apto 302 · Ed. Solaris · Outubro/2026</p>
+              </div>
+
+              <!-- Selected Summary -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Modalidade</span>
+                  <span class="font-bold text-slate-900">${opt.title}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Entrada hoje</span>
+                  <span class="font-semibold text-emerald-700">${opt.entry}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Saldo</span>
+                  <span class="font-medium text-slate-800">${opt.installments}</span>
+                </div>
+                <div class="flex justify-between pt-2 border-t border-slate-100">
+                  <span class="font-semibold text-slate-700">Total do acordo</span>
+                  <span class="font-bold text-sm text-slate-900">${opt.total}</span>
+                </div>
+              </div>
+
+              <!-- Simplified Terms -->
+              <div class="bg-slate-100 rounded-xl p-3.5 text-[11px] text-slate-600 leading-relaxed border border-slate-200">
+                <p class="font-semibold text-slate-800 mb-1">Termo simplificado de acordo</p>
+                <p>Ao assinar, você reconhece o débito referente a outubro/2026 e a Casa Nova Imóveis suspende qualquer cobrança judicial enquanto as parcelas forem pagas em dia.</p>
+              </div>
+
+              <!-- Checkbox -->
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input type="checkbox" ${state.termsAccepted ? 'checked' : ''} onchange="state.termsAccepted = this.checked; renderScreen();"
+                  class="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                <span class="text-xs text-slate-700 leading-snug">Li e concordo com as condições do termo de acordo simplificado.</span>
+              </label>
+
+              ${state.otpSent ? `
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1.5 fade-in">
+                  <p class="text-[11px] font-semibold text-emerald-800">Código OTP enviado para seu WhatsApp</p>
+                  <input type="text" value="${state.otpCode}" readonly
+                    class="w-full text-center tracking-[0.4em] font-bold text-base bg-white border border-emerald-300 rounded-lg py-1.5 text-slate-900" />
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="space-y-2 pb-2">
+              ${!state.otpSent ? `
+                <button onclick="sendOtp()" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+                  Assinar via código OTP (WhatsApp)
+                </button>
+              ` : `
+                <button onclick="confirmAgreement()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+                  Confirmar e gerar Pix
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      else if (state.currentStep === 'direct_done') {
+        const opt = state.selectedOption;
+        html = `
+          ${renderPortalHeader(null)}
+          <div class="flex-1 p-5 flex flex-col justify-between bg-slate-50 fade-in">
+            <div class="space-y-4 text-center pt-2">
+              <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Acordo formalizado!</h2>
+                <p class="text-xs text-slate-500 mt-1">Pague a entrada via Pix para ativar o acordo.</p>
+              </div>
+
+              <!-- Simulated QR Code Card -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+                <div class="flex items-center justify-between text-xs border-b border-slate-100 pb-2">
+                  <span class="text-slate-500">Valor da entrada</span>
+                  <span class="font-bold text-slate-900 text-sm">${opt.entry}</span>
+                </div>
+                <div class="w-32 h-32 mx-auto bg-white p-2 rounded-xl border-2 border-slate-900 flex items-center justify-center">
+                  <svg class="w-full h-full text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v5h-2v-5zm2 5h3v3h-3v-3zm3-3h3v3h-3v-3zm0 4h3v2h-3v-2z"/>
+                  </svg>
+                </div>
+                <button onclick="copyPix()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  Copiar código Pix
+                </button>
+              </div>
+
+              <div class="bg-slate-100 rounded-xl p-3 text-[11px] text-slate-600 leading-relaxed">
+                O termo assinado e o comprovante foram enviados para o seu <strong>WhatsApp</strong>.
+              </div>
+            </div>
+
+            <div class="pt-3 pb-2">
+              <button onclick="goToStep('whatsapp')" class="w-full py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                Voltar ao início da simulação
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (state.currentStep === 'mediation') {
+        html = `
+          ${renderPortalHeader(state.reasonFromTriage ? 'debt' : 'options')}
+          <div class="flex-1 p-5 flex flex-col justify-between bg-slate-50 fade-in">
+            <div class="space-y-4">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold uppercase mb-1.5">Mediação Arbitralis</span>
+                <h2 class="text-lg font-bold text-slate-900">Vamos conversar online</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Envie sua proposta e escolha um horário rápido (15 min) com um mediador.</p>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Quanto você consegue dar de entrada?</label>
+                  <input type="text" value="${state.counterProposal.entryValue}"
+                    onchange="state.counterProposal.entryValue = this.value"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Motivo breve</label>
+                  <select onchange="state.counterProposal.reason = this.value"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    <option ${state.counterProposal.reason === 'Aperto temporário neste mês' ? 'selected' : ''}>Aperto temporário neste mês</option>
+                    <option ${state.counterProposal.reason === 'Não reconheço parte do valor cobrado' ? 'selected' : ''}>Não reconheço parte do valor cobrado</option>
+                    <option ${state.counterProposal.reason === 'Preciso de prazo maior para quitar' ? 'selected' : ''}>Preciso de prazo maior para quitar</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <p class="text-xs font-semibold text-slate-700">Escolha 1 horário (sessão de 15 min):</p>
+                ${timeSlots.map(slot => {
+                  const selected = state.counterProposal.slot === slot;
+                  return `
+                    <button onclick="selectSlot('${slot}')"
+                      class="w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between transition cursor-pointer ${
+                        selected
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }">
+                      <span>${slot}</span>
+                      ${selected ? '<span class="text-emerald-400 font-bold">✓</span>' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="pt-4 pb-2">
+              <button onclick="goToStep('mediation_done')" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+                Agendar mediação online
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (state.currentStep === 'mediation_done') {
+        html = `
+          ${renderPortalHeader('mediation')}
+          <div class="flex-1 p-5 flex flex-col justify-between bg-slate-50 fade-in">
+            <div class="space-y-4 pt-2 text-center">
+              <div class="w-14 h-14 mx-auto rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Mediação agendada</h2>
+                <p class="text-xs text-slate-500 mt-1">Um mediador independente da Arbitralis conduzirá a conversa.</p>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 text-left text-xs space-y-2.5">
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Horário</span>
+                  <span class="font-bold text-slate-900">${state.counterProposal.slot}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Entrada sugerida</span>
+                  <span class="font-semibold text-slate-800">${state.counterProposal.entryValue}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500 shrink-0">Motivo</span>
+                  <span class="font-medium text-slate-800 text-right">${state.counterProposal.reason}</span>
+                </div>
+              </div>
+
+              <div class="bg-slate-100 rounded-xl p-3 text-[11px] text-slate-600 leading-relaxed">
+                O link da sala de vídeo segura será enviado no seu <strong>WhatsApp</strong> 10 minutos antes da sessão.
+              </div>
+            </div>
+
+            <div class="space-y-2.5 pb-2">
+              <button onclick="goToStep('impasse')" class="w-full py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 font-semibold text-xs transition cursor-pointer">
+                Simular cenário: E se não houver acordo? (Impasse)
+              </button>
+              <button onclick="goToStep('whatsapp')" class="w-full py-2 text-xs font-medium text-slate-500 hover:text-slate-800 transition cursor-pointer">
+                Reiniciar protótipo
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (state.currentStep === 'impasse') {
+        html = `
+          ${renderPortalHeader('mediation_done')}
+          <div class="flex-1 p-5 flex flex-col justify-between bg-slate-50 fade-in">
+            <div class="space-y-4">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-semibold uppercase mb-1.5">Desfecho sem acordo</span>
+                <h2 class="text-lg font-bold text-slate-900">Registro de tentativa de conciliação</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Caso não haja consenso na mediação, o processo é encerrado de forma documentada.</p>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 text-xs">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                  <span class="font-bold text-slate-900">Protocolo #ARB-2026-0842</span>
+                  <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">Impasse</span>
+                </div>
+                <ul class="space-y-2 text-slate-600">
+                  <li class="flex gap-2"><span class="text-emerald-600 font-bold">✓</span> Convite entregue no WhatsApp (Dia 31)</li>
+                  <li class="flex gap-2"><span class="text-emerald-600 font-bold">✓</span> 3 opções de acordo recusadas pelo inquilino</li>
+                  <li class="flex gap-2"><span class="text-emerald-600 font-bold">✓</span> Sessão de mediação realizada sem consenso</li>
+                  <li class="flex gap-2"><span class="text-slate-900 font-bold">→</span> Dossiê encaminhado ao jurídico / arbitragem*</li>
+                </ul>
+              </div>
+
+              <div class="bg-slate-900 text-slate-200 rounded-xl p-3.5 text-[11px] leading-relaxed">
+                <strong class="text-white">*Nota de escopo (V1):</strong> Se o contrato tiver cláusula compromissória válida, segue para arbitragem. Caso contrário, vai para a Justiça já com todo o histórico documentado.
+              </div>
+            </div>
+
+            <div class="pb-2">
+              <button onclick="goToStep('whatsapp')" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-sm transition cursor-pointer">
+                Reiniciar simulação completa
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // Initialize
+    goToStep('whatsapp');
+  </script>
+</body>
+</html>
